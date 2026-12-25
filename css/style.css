@@ -1,0 +1,467 @@
+:root {
+  --surface: #ffffff;
+  --page: #f9f9f9;
+  --ink: #191919;
+  --ink-2: #666666;
+  --hairline: #e7e7e7;
+  --border: rgba(11, 11, 11, 0.10);
+  --hover: #f3f3f1;
+  --mark: rgba(220, 118, 80, 0.22);
+  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  font: 14px/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--page);
+}
+
+/* ── 侧栏 ─────────────────────────────────────────── */
+
+.panel {
+  width: 340px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 1000;
+}
+
+.panel-head {
+  padding: 18px 20px 10px;
+}
+
+.panel-head h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.panel-head .sub {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.legend {
+  padding: 6px 20px 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.legend h2 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+#legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#legend label {
+  display: grid;
+  grid-template-columns: 16px 24px 1fr auto;
+  align-items: center;
+  column-gap: 6px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+
+#legend input { margin: 0; }
+#legend svg { display: block; }
+
+#legend .lv-name { font-weight: 600; }
+
+#legend .lv-count {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+#legend .lv-desc {
+  grid-column: 3 / 5;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: -2px;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#search {
+  margin: 12px 20px 8px;
+  padding: 7px 10px;
+  font: inherit;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--page);
+}
+
+#search:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+  background: var(--surface);
+}
+
+#poem-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.poem-item {
+  padding: 10px 20px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.poem-item:hover { background: var(--hover); }
+
+.poem-item.is-active {
+  background: var(--hover);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.pi-title {
+  font-weight: 600;
+}
+
+.pi-author {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.pi-first {
+  font-family: var(--kai);
+  font-size: 15px;
+  color: var(--ink);
+  margin: 2px 0 6px;
+}
+
+.pi-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 8px 1px 2px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.chip:hover { border-color: var(--ink-2); }
+.chip svg { display: block; }
+.chip .done { color: var(--ink-2); margin-left: 2px; }
+
+.pi-none { color: var(--ink-2); font-size: 12px; }
+.pi-detail { display: none; }
+.poem-item.is-active .pi-detail { display: block; }
+.poem-item.is-active .pi-none,
+.poem-item.is-active:has(.pi-detail) .pi-first { display: none; }
+
+.list-empty {
+  margin: 12px 20px;
+  color: var(--ink-2);
+}
+
+.panel-foot {
+  padding: 8px 20px;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.panel-toggle {
+  display: none;
+}
+
+/* ── 地图 ─────────────────────────────────────────── */
+
+#map {
+  flex: 1;
+  height: 100%;
+}
+
+.leaflet-container {
+  font-family: var(--sans);
+  background: #f4f2ed; /* 瓦片还没加载时，用接近陆地的底色代替灰色 */
+}
+
+/* ── 古风底图（离线）────────────────────────────────── */
+
+.leaflet-container.ancient { background: #d8dfd6; } /* 海 */
+
+.map-label {
+  pointer-events: none;
+}
+
+.map-label span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: var(--kai);
+  line-height: 1;
+}
+
+.lbl-sea span {
+  color: #5d7c88;
+  font-size: 18px;
+  letter-spacing: 0.6em;
+}
+
+.lbl-mountain span {
+  writing-mode: vertical-rl;
+  color: #5c4128;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 3px #f1e6cb, 0 0 3px #f1e6cb;
+}
+
+.lbl-river span,
+.lbl-lake span {
+  color: #4b6b78;
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 3px #f1e6cb, 0 0 3px #f1e6cb;
+}
+
+.lbl-lake span { font-size: 12px; letter-spacing: 0.15em; }
+
+.lbl-prov span {
+  color: rgba(92, 70, 46, 0.5);
+  font-size: 13px;
+  letter-spacing: 0.25em;
+}
+
+.map-toast {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 8px 14px;
+  color: #fff;
+  background: rgba(25, 25, 25, 0.85);
+  border-radius: 6px;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.map-toast[hidden] { display: none; }
+
+.poem-marker {
+  background: none;
+  border: 0;
+}
+
+.poem-marker svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+  transition: transform 0.15s ease;
+}
+
+.poem-marker:hover svg { transform: scale(1.15); }
+.poem-marker.is-selected svg { transform: scale(1.35); }
+
+/* ── 弹窗 ─────────────────────────────────────────── */
+
+.leaflet-popup-content {
+  margin: 14px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pp h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.pp h3 small {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.pp-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.badge svg { display: block; margin-left: -4px; }
+
+.pp-where {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 8px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.pp-where dt { color: var(--ink-2); }
+.pp-where dd { margin: 0; }
+
+.pp-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.pp-cand {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  background: var(--page);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.pp-cand button {
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ink-2);
+  cursor: pointer;
+}
+
+.pp-poem {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.pp-poem h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.pp-poem h4 span {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.poem-text {
+  margin: 4px 0 0;
+  font-family: var(--kai);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.poem-text mark {
+  background: var(--mark);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.poem-note {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.pp-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 13px;
+}
+
+.pp-actions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.leaflet-container .pp-actions a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink-2);
+}
+
+/* ── 窄屏：侧栏变抽屉 ──────────────────────────────── */
+
+@media (max-width: 760px) {
+  .panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(88vw, 360px);
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.18);
+    z-index: 1200;
+  }
+
+  body.panel-open .panel { transform: none; }
+
+  .panel-toggle {
+    display: block;
+    position: fixed;
+    left: 12px;
+    bottom: 32px;
+    z-index: 1100;
+    padding: 8px 16px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--surface);
+    background: var(--ink);
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+}

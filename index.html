@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>诗词地图</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside id="panel" class="panel" aria-label="诗目">
+    <header class="panel-head">
+      <h1>诗词地图</h1>
+      <p class="sub">诗里写到的地方，以及能确认到什么程度</p>
+    </header>
+
+    <section class="legend" aria-labelledby="legend-title">
+      <h2 id="legend-title">确认程度</h2>
+      <ul id="legend"></ul>
+    </section>
+
+    <section class="list" aria-label="诗目列表">
+      <input id="search" type="search" placeholder="搜诗题、作者、诗句、地名" autocomplete="off">
+      <ul id="poem-list"></ul>
+      <p id="list-empty" class="list-empty" hidden>没有匹配的诗</p>
+    </section>
+
+    <footer class="panel-foot">
+      <span id="visited-count"></span>
+    </footer>
+  </aside>
+
+  <button id="panel-toggle" class="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">诗目</button>
+
+  <main id="map" aria-label="地图"></main>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/coord.js"></script>
+  <script src="data/basemap.js"></script>
+  <script src="data/basemap-labels.js"></script>
+  <script src="data/poems.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
