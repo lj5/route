@@ -453,15 +453,6 @@ window.POEM_DATA = {
       points: [{ lat: 29.385, lng: 113.088, modern: "湖南省岳阳市岳阳楼区，岳阳楼" }]
     },
     {
-      id: "dongtinghu",
-      name: "洞庭湖",
-      aliases: ["洞庭"],
-      confidence: "certain",
-      note: "诗里的“青螺”就是湖中的君山。点标在君山岛；诗人是远望，具体站在哪里不可考，今天在岳阳楼一带的湖边就能望见。",
-      poi: "君山岛",
-      points: [{ lat: 29.355, lng: 113, modern: "湖南省岳阳市君山区，洞庭湖中的君山岛" }]
-    },
-    {
       id: "bazhentu",
       name: "八阵图",
       aliases: ["八阵图"],
@@ -1217,18 +1208,6 @@ window.POEM_DATA = {
       ],
       places: [],
       note: "《金陵五题》之一。刘禹锡在序里说自己当时还没有到过金陵，是在对岸的和州（今安徽和县）写的，不是他站过的地方，所以没有标。乌衣巷在今南京夫子庙旁的秦淮河南岸，今巷是后来重修的；朱雀桥已不存。"
-    },
-    {
-      id: "wangdongting",
-      title: "望洞庭",
-      author: "刘禹锡",
-      dynasty: "唐",
-      lines: [
-        "湖光秋月两相和，潭面无风镜未磨。",
-        "遥望洞庭山水翠，白银盘里一青螺。"
-      ],
-      places: ["dongtinghu"],
-      note: "“山水翠”一作“山水色”。"
     },
     {
       id: "yongyule",
