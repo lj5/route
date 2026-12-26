@@ -7,7 +7,7 @@ const vm = require('vm');
 const file = path.join(__dirname, '..', 'data', 'poems.js');
 const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(file, 'utf8'), ctx, { filename: file });
-const { places, poems } = ctx.window.POEM_DATA;
+const { places, poems, poets } = ctx.window.POEM_DATA;
 
 const LEVELS = ['certain', 'approx', 'disputed'];
 const errors = [];
@@ -39,6 +39,13 @@ for (const p of places) {
   }
 }
 
+const STATUS = ['known', 'inferred', 'disputed', 'unknown'];
+const authors = new Set(poems.map((p) => p.author));
+for (const [name, p] of Object.entries(poets)) {
+  if (!p.years || !p.bio) err(`诗人 ${name}：缺 years 或 bio`);
+  if (!authors.has(name)) warn(`诗人 ${name}：没有收他的诗`);
+}
+
 const poemIds = new Set();
 const used = new Set();
 for (const poem of poems) {
@@ -50,6 +57,13 @@ for (const poem of poems) {
   if (!Array.isArray(poem.lines) || !poem.lines.length) err(`${at}：没有诗句`);
   if (!Array.isArray(poem.places)) err(`${at}：缺 places`);
   else if (!poem.places.length && !poem.note) err(`${at}：没有标点，要在 note 里说明原因`);
+  if (!poets[poem.author]) err(`${at}：poets 里没有 ${poem.author} 的生平`);
+  const w = poem.written;
+  if (!w || !w.when) err(`${at}：缺 written.when（查不到就写"不详"）`);
+  else {
+    if (!STATUS.includes(w.status)) err(`${at}：written.status 无效（${w.status}）`);
+    if (w.status === 'unknown' ? w.when !== '不详' || w.age : !w.age) err(`${at}：written 的 status 和 when / age 对不上`);
+  }
   const text = (poem.title || '') + (poem.lines || []).join('');
   for (const id of poem.places || []) {
     used.add(id);

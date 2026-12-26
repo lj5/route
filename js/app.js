@@ -302,6 +302,29 @@
     });
   });
 
+  // 创作时间、创作背景、诗人生平。弹窗和左侧诗目共用。
+  // seen：同一个弹窗里已经写过生平的诗人，不再重复
+  const WRITTEN_TAG = { inferred: '推测', disputed: '有争议' };
+  function poemInfoHtml(poem, seen = new Set()) {
+    const w = poem.written;
+    const poet = DATA.poets[poem.author];
+    let h = '<dl class="poem-info">';
+    if (w) {
+      const tag = WRITTEN_TAG[w.status];
+      h += `<dt>创作时间${tag ? `<span class="info-tag">${tag}</span>` : ''}</dt><dd>${esc(w.when)}`;
+      if (w.age) h += `<br>诗人当时：${esc(w.age)}`;
+      if (w.note) h += `<br><span class="info-note">${esc(w.note)}</span>`;
+      h += '</dd>';
+    }
+    if (poem.background) h += `<dt>创作背景</dt><dd>${esc(poem.background)}</dd>`;
+    if (poet) {
+      h += `<dt>诗人生平</dt><dd>${esc(poem.author)}（${esc(poet.years)}）`
+        + (seen.has(poem.author) ? '，见上' : `，${esc(poet.bio)}`) + '</dd>';
+      seen.add(poem.author);
+    }
+    return h + '</dl><p class="info-note">年龄按虚岁计算</p>';
+  }
+
   function popupHtml(place, i) {
     const pt = place.points[i];
     const key = pointKey(place, i);
@@ -337,11 +360,16 @@
       h += `<div class="pp-cand">同一位置还有：${same.map(([k, r]) => `<button type="button" data-goto="${esc(k)}">${esc(pointLabel(r.place, r.i))}</button>`).join('、')}</div>`;
     }
 
-    (poemsByPlace[place.id] || []).forEach((poem) => {
+    const seenPoets = new Set();
+    // 刚点开的那首排在最前
+    const isActive = (poem) => poem.id === activePoemId;
+    const here = (poemsByPlace[place.id] || []).slice().sort((x, y) => isActive(y) - isActive(x));
+    here.forEach((poem) => {
       h += '<article class="pp-poem">';
       h += `<h4>《${esc(poem.title)}》<span>${esc(poem.author)} · ${esc(poem.dynasty)}</span></h4>`;
       h += `<p class="poem-text">${poem.lines.map((l) => highlight(l, words)).join('<br>')}</p>`;
       if (poem.note) h += `<p class="poem-note">${esc(poem.note)}</p>`;
+      h += poemInfoHtml(poem, seenPoets);
       h += '</article>';
     });
 
@@ -428,7 +456,7 @@
     const poem = poemById[id];
     activePoemId = id;
 
-    // 没有标点的诗：地图不动，全文和注释在左侧列表里展开
+    // 全文、注释和背景都在左侧列表里展开。没有标点的诗：地图不动
     if (!poem.places.length) {
       map.closePopup();
       setSelected([]);
@@ -460,7 +488,7 @@
         ? poem.route.map((pid) => toMap(placeById[pid].points[0]))
         : lls;
       map.flyToBounds(L.latLngBounds(view), { padding: [70, 70], maxZoom: 9, duration: 0.8 });
-      closePanelIfNarrow();
+      // 多个地点时不会自动弹窗，窄屏上留着侧栏，好看展开的内容
     }
   }
 
@@ -546,8 +574,11 @@
       + `<div class="pi-title">《${esc(p.title)}》<span class="pi-author">${esc(p.author)} · ${esc(p.dynasty)}</span></div>`
       + `<div class="pi-first">${esc(p.lines[0])}</div>`
       + (p.places.length
-        ? `<div class="pi-places">${chips}</div></li>`
-        : `<div class="pi-none">没有标点，点开看全文和注释</div><div class="pi-detail"><p class="poem-text">${p.lines.map(esc).join('<br>')}</p><p class="poem-note">${esc(p.note || '')}</p></div></li>`);
+        ? `<div class="pi-places">${chips}</div>`
+        : '<div class="pi-none">没有标点，点开看全文和注释</div>')
+      + `<div class="pi-detail"><p class="poem-text">${p.lines.map(esc).join('<br>')}</p>`
+      + (p.note ? `<p class="poem-note">${esc(p.note)}</p>` : '')
+      + `${poemInfoHtml(p)}</div></li>`;
   }
 
   function renderList() {
@@ -563,6 +594,12 @@
     listEl.querySelectorAll('.poem-item').forEach((li) => {
       li.classList.toggle('is-active', li.dataset.poem === activePoemId);
     });
+    // 上面原来展开的诗收起后，刚点的这首可能被顶出视野，拉回来
+    const li = listEl.querySelector('.poem-item.is-active');
+    if (li) {
+      const dy = li.getBoundingClientRect().top - listEl.getBoundingClientRect().top;
+      if (dy < 0 || dy > listEl.clientHeight - 80) listEl.scrollTop += dy;
+    }
   }
 
   function renderCount() {
@@ -577,6 +614,7 @@
       focusPlace(chip.dataset.place);
       return;
     }
+    if (e.target.closest('.pi-detail')) return; // 在展开的内容里点击、选字，不要重新跳转
     const item = e.target.closest('.poem-item');
     if (item) selectPoem(item.dataset.poem);
   });

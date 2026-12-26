@@ -188,6 +188,8 @@ body {
 .pi-none { color: var(--ink-2); font-size: 12px; }
 .pi-detail { display: none; }
 .poem-item.is-active .pi-detail { display: block; }
+
+.pi-detail { cursor: auto; }
 .poem-item.is-active .pi-none,
 .poem-item.is-active:has(.pi-detail) .pi-first { display: none; }
 
@@ -402,6 +404,35 @@ body {
 }
 
 .poem-note {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.poem-info {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.poem-info dt {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.poem-info dd { margin: 0; }
+
+.info-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+}
+
+.info-note {
   margin: 4px 0 0;
   color: var(--ink-2);
   font-size: 12px;
